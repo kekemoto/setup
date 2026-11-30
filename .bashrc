@@ -51,9 +51,7 @@ case ":$PATH:" in *":$HOME/setup/bin:"*) ;; *) export PATH="$HOME/setup/bin:$PAT
 # 補助関数
 # -----
 
-setup() {
-	cd ~/setup
-}
+setup() { herdr_workspace ~/setup; }
 
 setup_fmt() {
 	if command -v shfmt >/dev/null; then
