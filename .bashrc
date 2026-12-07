@@ -793,7 +793,8 @@ sw() {
 	elif [[ -n "${worktree_dir}" ]]; then
 		cd "${worktree_dir}" # worktree にあるブランチなら、その worktree へ移動
 	else
-		git switch "${branch}" # どの worktree にも無いブランチなら、今いる worktree で switch
+		# どの worktree にも無いブランチなら、メインの worktree へ移ってそこで switch（worktree のブランチは変えない）
+		cd "$(_gw_repo_root)" && git switch "${branch}"
 	fi
 }
 
