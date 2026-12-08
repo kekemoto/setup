@@ -55,7 +55,7 @@ setup_fmt
 
 `bin/` には（ソースされず、`.bashrc` で PATH に入る）スタンドアロン実行ファイルが 4 つある: `yank`（標準入力を WSL のクリップボードへコピー。nvim のヤンクからも呼ぶ）、`ssher`（複数の SSH ホストで同一コマンドを実行）、`sudoer`（spawn したコマンド ── `ssher` を含む ── に sudo パスワードを渡す `expect` ラッパー。`expect` は install.sh では入れないので、使うなら apt などで入れる）と `session-dashboard`（`session-dashboard/` へのシンボリックリンク）。
 
-`session-dashboard/` は、2 台のサーバーの Claude Code のセッションを一覧するダッシュボード（Python 1 ファイル。hook・記録係・一覧の表示を兼ねる）。install.sh では導入せず、各サーバーで `session-dashboard/README.md` の手順に沿って `~/.claude/settings.json` に hooks を登録する。記録は `~/.local/state/session-dashboard/` に置き、リポジトリには入れない。
+`session-dashboard/` は、2 台のサーバーの Claude Code のセッションを一覧するダッシュボード（Python 1 ファイル。hook・記録係・一覧の表示を兼ねる。`~/.claude/bin/slack-read` があれば一番上に Slack の未読も出す）。install.sh では導入せず、各サーバーで `session-dashboard/README.md` の手順に沿って `~/.claude/settings.json` に hooks を登録する。記録は `~/.local/state/session-dashboard/` に置き、リポジトリには入れない。
 
 ## 編集時に重要な規約
 

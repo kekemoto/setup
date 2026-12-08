@@ -29,6 +29,8 @@ INTERRUPTED = "[Request interrupted by user"
 NO_PURPOSE = "（目的は未設定）"
 DAY = 86400
 STOPPED_KEEP_DAYS = 7  # 停止中の記録は、最後に書き換えてからこの日数で消す
+SLACK_READ = os.path.expanduser("~/.claude/bin/slack-read")
+SLACK_LATE_MINUTES = 5  # 最古の未読がこれより前なら、メンションが無くても色を付ける
 SSH_OPTS = ["-o", "ControlMaster=auto", "-o", "ControlPath=~/.ssh/cm-%C", "-o", "ControlPersist=10m", "-o", "BatchMode=yes"]
 
 
@@ -625,9 +627,16 @@ def shell_path(path):
 	return shlex.quote(path)
 
 
+def minutes_since(ts):
+	return max(0, int((datetime.now().timestamp() - ts) // 60))  # 相手のサーバーの時計が進んでいても負にしない
+
+
 def ago(iso):
 	"""iso の時刻から今までを「N 分前」などで返す"""
-	minutes = max(0, int((datetime.now().timestamp() - parse_time(iso).timestamp()) // 60))  # 相手のサーバーの時計が進んでいても負にしない
+	return ago_minutes(minutes_since(parse_time(iso).timestamp()))
+
+
+def ago_minutes(minutes):
 	if minutes < 60:
 		return "%d 分前" % minutes
 	if minutes < DAY // 60:
@@ -640,6 +649,24 @@ def print_session(m, *lines):
 	print("[%s]" % m["session_id"][:4])
 	for name, value in (("目的", m["label"]),) + lines:
 		print("    %s：%s" % (name, value))
+
+
+def show_slack():
+	"""Slack の未読を 1 行で出す（slack-read を置いたマシンだけ）"""
+	try:
+		r = subprocess.run([SLACK_READ, "counts"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=20, check=True)
+		counts = json.loads(r.stdout)
+	except FileNotFoundError:
+		return
+	except Exception:
+		print("Slack 取得失敗\n")
+		return
+	if counts["oldest"] is None:  # スレッドのメンションだけのときは、時刻が無い
+		print("Slack %s\n" % ("🟥" if counts["mention"] else "未読なし"))
+		return
+	minutes = minutes_since(counts["oldest"])
+	mark = "🟥" if counts["mention"] else "🟧" if minutes >= SLACK_LATE_MINUTES else "⬜"
+	print("Slack %s：%s\n" % (mark, ago_minutes(minutes)))
 
 
 def show_list(records):
@@ -704,6 +731,7 @@ def main(args):
 	if args and (len(args) != 2 or args[0] != "--rm"):
 		sys.exit("使い方: session-dashboard [--peer HOST] [--rm ID]")
 	if not args:
+		show_slack()
 		show_list(collect(peer)[0])
 	else:
 		prefix = args[1]
