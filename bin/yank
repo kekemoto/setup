@@ -1,10 +1,17 @@
 #!/usr/bin/env bash
-# 標準入力をクリップボードにコピーする（WSL 用。シェルと nvim のヤンクから使う）
-# clip.exe には UTF-16LE で渡す（BOM を付けると本文の先頭に U+FEFF が残る）。UTF-8 として不正なバイトは飛ばす（途中で止まらないように）
-if ! command -v clip.exe >/dev/null; then
-	echo "非対応です（clip.exe がありません）" >&2
+# 標準入力をクリップボードにコピーする（シェルと nvim のヤンクから使う）
+# WSL では clip.exe に UTF-16LE で渡す（BOM を付けると本文の先頭に U+FEFF が残る）。UTF-8 として不正なバイトは飛ばす（途中で止まらないように）
+# それ以外（ssh 先など）では OSC 52 で端末（herdr）経由で手元のクリップボードへ送る
+if command -v clip.exe >/dev/null; then
+	{
+		iconv -c -f UTF-8 -t UTF-16LE
+	} | clip.exe
+	exit
+fi
+
+# OSC 52 は端末に直接書く（標準出力はパイプやリダイレクトのことがあるので /dev/tty に書く）
+if ! { : >/dev/tty; } 2>/dev/null; then
+	echo "非対応です（clip.exe も端末もありません）" >&2
 	exit 1
 fi
-{
-	iconv -c -f UTF-8 -t UTF-16LE
-} | clip.exe
+printf '\e]52;c;%s\a' "$(base64 | tr -d '\n')" >/dev/tty

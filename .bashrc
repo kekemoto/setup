@@ -44,7 +44,7 @@ alias cl='claude'
 alias clc='claude --continue'
 alias clr='claude --resume'
 
-# bin/ の yank・ssher・sudoer（sudoer から ssher を spawn できるよう、alias ではなく PATH に入れる）
+# bin/ の yank（WSL は clip.exe、ssh 先は OSC 52）・ssher・sudoer（sudoer から ssher を spawn できるよう、alias ではなく PATH に入れる）
 case ":$PATH:" in *":$HOME/setup/bin:"*) ;; *) export PATH="$HOME/setup/bin:$PATH" ;; esac
 
 # -----

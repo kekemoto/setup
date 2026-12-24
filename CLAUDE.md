@@ -18,7 +18,7 @@ cd ~/setup && ./install.sh
 
 `.bashrc` を `$HOME` へ、`herdr/`・`nvim/` を `~/.config/` 配下へコピーし（同名ファイルは上書き。リポジトリで消したファイルは展開先に残る）、`mise` でツールチェインをインストールし、git の config/alias を設定し、vim-plug と git-completion を導入する。アンインストール手段はない。
 
-旧環境から移行する場合は `uninstall_asdf.sh` で既存の asdf を削除できる（削除前に asdf 管理下のツール一覧を表示し、`~/.tool-versions` はバックアップとして退避する）。
+旧環境の asdf は `uninstall_asdf.sh` で消せる（移行は済んでいる）。
 
 `.bashrc` には通常の編集・テストループとなる `apply` エイリアスが定義されている:
 
@@ -51,9 +51,9 @@ setup_fmt
 - `~/.bashrc_local` ── マシン固有の設定（`bashlo` で編集）。`.bashrc` の終わり近く（対話シェルの起動処理の直前）でソースされる
 - `~/.bashrc_project` ── プロジェクト単位の設定。起動時には読まれず、ディレクトリツリーを遡って探索し（`find_up`。git worktree 内で見つからなければメインの worktree から探す）、`PROMPT_COMMAND='load_project'` によりプロンプトごとに再ソースされる（探索結果はディレクトリごとに覚え、移動したときだけ探し直す）。最も近いものを `bashpr` で編集する。
 
-対話シェルの起動の最後に、ゴミ箱の整理・ollama の起動と、herdr の中なら tab 名を自動で付けるループ（`_tab_autoname_start`。10 分ごとに（SSH で入ったリモートサーバーでは平日 9〜19 時だけ）各 tab の画面の内容を Claude Haiku に送って名前を付ける）をセッションごとに 1 つ起動する。
+対話シェルの起動の最後に、ゴミ箱の整理・ollama の起動と、herdr の中なら tab 名を自動で付けるループ（`_tab_autoname_start`）をセッションごとに 1 つ起動する。
 
-`bin/` には（ソースされず、`.bashrc` で PATH に入る）スタンドアロン実行ファイルが 3 つある: `yank`（標準入力を WSL のクリップボードへコピー。nvim のヤンクからも呼ぶ）、`ssher`（複数の SSH ホストで同一コマンドを実行）と `sudoer`（spawn したコマンド ── `ssher` を含む ── に sudo パスワードを渡す `expect` ラッパー。`expect` は install.sh では入れないので、使うなら apt などで入れる）。
+`bin/` は PATH に入るスタンドアロン実行ファイル（`yank`・`ssher`・`sudoer`。ソースはされない）。用途は各ファイルの冒頭コメントにある。`sudoer` が使う `expect` は install.sh では入れない。
 
 ## 編集時に重要な規約
 
@@ -66,7 +66,7 @@ setup_fmt
 
 ## ツールチェインのバージョン
 
-`install.sh` の `mise use --global` で導入: python・neovim（aqua 版）・herdr・node・jq・fzf・fd・ripgrep・uv・mycli（pipx 経由。uv を使う）（いずれも `@latest` 指定で最新安定版を取得）。多くの bash 関数は `fzf`・`fd`・`rg`・`jq`・`nvim`（`$EDITOR`）の存在を前提にしている。依存を追加するときは、`install.sh` の `tools=(…)` 配列に追記すること（バージョンを固定したい場合は `@latest` を具体的なバージョンに置き換える）。
+`install.sh` の `tools=(…)` 配列を `mise use --global` で導入する（中身はその配列を見る）。多くの bash 関数は `fzf`・`fd`・`rg`・`jq`・`nvim`（`$EDITOR`）の存在を前提にしている。依存を追加するときは、`tools=(…)` 配列に追記すること（バージョンを固定したい場合は `@latest` を具体的なバージョンに置き換える）。
 
 ## コミットメッセージ形式
 
