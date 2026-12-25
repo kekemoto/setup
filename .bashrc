@@ -42,7 +42,7 @@ alias ll='ls -alhF --color=auto'
 alias tree='tree --gitignore'
 alias cl='claude'
 alias clc='claude --continue'
-alias clr='claude --resume'
+alias clr='CLAUDE_CODE_ENTRYPOINT=sdk-ts claude --resume'
 
 # bin/ の yank（WSL は clip.exe、ssh 先は OSC 52）・ssher・sudoer（sudoer から ssher を spawn できるよう、alias ではなく PATH に入れる）
 case ":$PATH:" in *":$HOME/setup/bin:"*) ;; *) export PATH="$HOME/setup/bin:$PATH" ;; esac
@@ -491,13 +491,14 @@ herdr_workspace() {
 	local -a args
 	dir=$(realpath -e -- "${1:-.}") || return # 相対パスでも名前と作業ディレクトリが正しくなるように（無いディレクトリはエラー）
 	local label=${2:-${dir##*/}}
+	cd "$dir" || return # 呼び出したシェルも dir へ移る
 	# herdr の外では HERDR_SOCKET_PATH が無く、herdr は default セッションに繋ぐので、動いているセッションを選んでそのソケットを使う
 	if [ -z "$HERDR_PANE_ID" ]; then
 		json=$(herdr session list --json) || return # 失敗を「動いているセッションが無い」と取り違えないよう、先に受ける
 		running=$(jq -r '.sessions[] | select(.running) | "\(.name)\t\(.default)\t\(.socket_path)"' <<<"$json") || return
 		if [ -z "$running" ]; then
 			(_herdr_label_new_workspace "$dir" "$label" >/dev/null 2>&1 &) # 起動した herdr のワークスペースに裏で label を付ける
-			(cd "$dir" && herdr) # herdr を抜けたあと、呼び出したシェルは元のディレクトリのまま
+			herdr
 			return
 		fi
 		row=$(fzf --select-1 --prompt="session> " --delimiter='\t' --with-nth=1 <<<"$running") || return 0 # 1 つだけなら選ばずに入る
